@@ -1,64 +1,61 @@
 # Linux Endpoint Health Check Toolkit
 
-A read-only Bash toolkit for collecting Linux endpoint health evidence in a structured, ticket-ready format.
+A Linux support toolkit for collecting endpoint health evidence and repairing selected systemd, service and journal problems.
 
-## Purpose
-
-This project helps L1/L2 support engineers quickly assess a Linux workstation or server without making configuration changes. It gathers operating-system, performance, storage, service, update, and security context into timestamped reports that can be attached to support tickets or escalation notes.
-
-## Features
-
-- Distribution, kernel, hostname, uptime, and virtualization context
-- CPU load and top CPU-consuming processes
-- Memory and swap utilisation
-- Filesystem capacity and inode utilisation
-- Failed `systemd` services
-- Recent critical journal events
-- Listening TCP/UDP sockets
-- Pending package updates where supported
-- Root filesystem health threshold checks
-- Plain-text and JSON output
-- Automatic timestamped report directory
-
-## Supported platforms
-
-- Ubuntu and Debian
-- RHEL, Rocky Linux, AlmaLinux, CentOS Stream, and Fedora
-- Other `systemd`-based distributions with standard GNU utilities
-
-## Usage
+## Diagnostic script
 
 ```bash
 chmod +x src/linux_endpoint_health_check.sh
 sudo ./src/linux_endpoint_health_check.sh
 ```
 
-Optional output directory:
+The diagnostic script reports operating-system, performance, storage, failed-service, update and security context in text and JSON formats.
+
+## Repair script
+
+Preview the standard maintenance workflow:
 
 ```bash
-sudo ./src/linux_endpoint_health_check.sh --output /tmp/linux-health-report
+chmod +x src/linux_endpoint_repair.sh
+sudo ./src/linux_endpoint_repair.sh --repair --dry-run
 ```
 
-## Output
+Reload systemd and clear failed state:
 
-The script creates a timestamped folder containing `health-report.txt`, `health-report.json`, and `command-errors.log`.
+```bash
+sudo ./src/linux_endpoint_repair.sh --repair
+```
 
-## Safety
+Restart one selected unit:
 
-This toolkit is diagnostic-only. It does not restart services, install packages, change firewall rules, modify accounts, or alter system configuration.
+```bash
+sudo ./src/linux_endpoint_repair.sh --service ssh.service
+```
 
-## Validation checklist
+Vacuum archived journal data older than 30 days:
 
-- Run on at least one Debian-based distribution
-- Run on at least one RHEL-compatible distribution
-- Confirm non-root execution shows a clear warning
-- Confirm JSON output parses successfully
-- Test a low-disk-space scenario in a lab VM
-- Review the report for sensitive information before sharing externally
+```bash
+sudo ./src/linux_endpoint_repair.sh --vacuum-journal 30
+```
 
-## Professional value
+## What the repair does
 
-Demonstrates practical Linux support capability, structured evidence collection, safe scripting, cross-distribution awareness, and escalation-ready reporting.
+- Reloads systemd unit definitions.
+- Clears stale failed-unit state.
+- Can restart and verify one selected service.
+- Can remove archived journal data older than a selected age.
+- Writes repair logs and a post-repair health report.
+- Supports confirmation prompts, dry-run and clear exit codes.
+
+## Safety and limitations
+
+The repair does not modify firewall policy, accounts or package versions. Service restart and journal retention actions are explicit and logged. Package repair and update installation are handled by the dedicated patch-compliance toolkit.
+
+## Supported platforms
+
+- Ubuntu and Debian
+- RHEL, Rocky Linux, AlmaLinux, CentOS Stream and Fedora
+- Other systemd-based distributions with standard GNU utilities
 
 ## Author
 
